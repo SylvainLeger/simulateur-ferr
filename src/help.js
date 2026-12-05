@@ -80,6 +80,12 @@ function rulesData() {
       `Montant personnel de base : ${m(P.qcBase)}. Âge (65 ans et plus) : ${m(P.qcAge)}, personne vivant seule : ${m(P.qcAlone)}, revenus de retraite : jusqu'à ${m(P.qcRet)}. Ces trois montants sont réduits de 18,75 % du revenu familial au-delà de ${m(P.qcRedThr)}. Crédits à 14 %.`,
       'Taux marginal combiné le plus élevé (fédéral et Québec) : 53,31 %, au-delà de 258 482 $.'],
       rows: qcRows, src: [['Finances Québec : paramètres du régime d\'imposition 2026', SRC.qc], ['Raymond Chabot Grant Thornton : impôt des particuliers Québec 2026', SRC.rcgt]] },
+    { t: 'Partage des revenus entre conjoints', p: [
+      'Retraits du FERR et rentes de REER : jusqu\'à 50 % peuvent être imposés chez le conjoint si celui qui transfère a 65 ans ou plus. Même règle au fédéral (formulaire T1032) et au Québec (lignes 245 et 123). Le choix se refait chaque année.',
+      'Rente d\'un régime de retraite d\'employeur : à tout âge au fédéral, mais seulement à 65 ans et plus au Québec. Le simulateur applique la règle du Québec aux deux.',
+      'La rente RRQ et la PSV ne se partagent pas dans la déclaration. Retraite Québec peut toutefois diviser les rentes RRQ des deux conjoints (une demande unique) ; le simulateur suppose alors que chacun reçoit la moitié des deux rentes.',
+      'Le simulateur partage pour équilibrer les revenus nets des deux conjoints, jusqu\'à 50 %. La prime RAMQ, le crédit pour soutien aux aînés, le SRG et les soins dentaires sont calculés sur le revenu du couple : le partage ne les change pas.'],
+      src: [['Agence du revenu du Canada : revenu de pension admissible (en anglais)', 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/pension-income-splitting/eligible-pension-income.html'], ['Revenu Québec : ligne 245', 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/aide-par-ligne/201-a-260-revenu-net/ligne-245/'], ['Retraite Québec : diviser sa rente', 'https://www.rrq.gouv.qc.ca/fr/retraite/retraite_a_deux/impact_fiscal/Pages/attenuer_impact_fiscal.aspx']] },
     { t: 'Avantages qui dépendent du revenu', p: [
       'Régime canadien de soins dentaires (sans autre assurance dentaire) : gratuit sous 70 000 $ de revenu familial net ajusté, quote-part de 40 % de 70 000 $ à 79 999 $, de 60 % de 80 000 $ à 89 999 $, non admissible à 90 000 $ et plus.',
       `Crédit d'impôt pour soutien aux aînés (Québec, 70 ans et plus) : jusqu'à ${m(P.saMax)}, réduit de 5,47 % du revenu familial au-delà de ${m(P.saThrS)} (personne seule) ou ${m(P.saThrC)} (couple).`,
@@ -107,6 +113,12 @@ function rulesData() {
       `Basic personal amount: ${m(P.qcBase)}. Age (65 and over): ${m(P.qcAge)}, living alone: ${m(P.qcAlone)}, retirement income: up to ${m(P.qcRet)}. These three amounts are reduced by 18.75% of family income above ${m(P.qcRedThr)}. Credits at 14%.`,
       'Highest combined marginal rate (federal and Quebec): 53.31%, above $258,482.'],
       rows: qcRows, src: [['Finances Québec: 2026 tax parameters (in French)', SRC.qc], ['Raymond Chabot Grant Thornton: Quebec personal tax 2026 (in French)', SRC.rcgt]] },
+    { t: 'Sharing income between spouses', p: [
+      'RRIF withdrawals and RRSP annuities: up to 50% can be taxed in the spouse\'s hands if the transferring spouse is 65 or older. Same rule federally (form T1032) and in Quebec (lines 245 and 123). The choice is made again each year.',
+      'Employer pension: at any age federally, but only at 65 and over in Quebec. The simulator applies the Quebec rule to both.',
+      'The QPP pension and OAS cannot be shared on the tax return. Retraite Québec can, however, divide the two spouses\' QPP pensions (a one-time request); the simulator then assumes each receives half of the two pensions.',
+      'The simulator shares to balance the two spouses\' net incomes, up to 50%. The RAMQ premium, senior assistance credit, GIS and dental care are based on the couple\'s income: sharing does not change them.'],
+      src: [['Canada Revenue Agency: eligible pension income', 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/pension-income-splitting/eligible-pension-income.html'], ['Revenu Québec: line 245 (in French)', 'https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/aide-par-ligne/201-a-260-revenu-net/ligne-245/'], ['Retraite Québec: dividing your pension (in French)', 'https://www.rrq.gouv.qc.ca/fr/retraite/retraite_a_deux/impact_fiscal/Pages/attenuer_impact_fiscal.aspx']] },
     { t: 'Income-tested benefits', p: [
       'Canadian Dental Care Plan (with no other dental insurance): free under $70,000 of adjusted family net income, 40% co-payment from $70,000 to $79,999, 60% from $80,000 to $89,999, not eligible at $90,000 and over.',
       `Quebec tax credit for seniors' support (70 and over): up to ${m(P.saMax)}, reduced by 5.47% of family income above ${m(P.saThrS)} (single) or ${m(P.saThrC)} (couple).`,

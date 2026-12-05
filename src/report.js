@@ -86,6 +86,31 @@ function legendPDF(items) {
 }
 const h2 = (t, extra = {}) => ({ text: pt(t), style: 'h2', ...extra });
 
+// Page « L'impôt du couple » (même contenu que la fenêtre) pour l'année choisie
+function coupleReport(sel) {
+  const c = coupleYear(R, R.years.indexOf(sel)), h = c.cur, nt = x => pt(String(x).replace(/<[^>]+>/g, ''));
+  const tax = t => t.fed + t.qc + t.claw;
+  const totOn = tax(c.on.ta) + tax(c.on.tb), totOff = tax(c.off.ta) + tax(c.off.tb), saveV = totOff - totOn;
+  const r = (l, a, b, o = {}) => [{ text: pt(l), ...o }, { text: pt(a), alignment: 'right', ...o }, { text: pt(b), alignment: 'right', ...o }];
+  const body = [r('', tr('cp_A', sel.age), tr('cp_B', sel.sAge), { bold: true })];
+  for (const x of coupleRows(c)) {
+    if (x.mv) body.push(r(tr(x.a < 0 ? 'cp_r_out' : 'cp_r_in') + ' / ' + tr(x.a < 0 ? 'cp_r_in' : 'cp_r_out'), (x.a < 0 ? '−' : '+') + money(Math.abs(x.a)), (x.b < 0 ? '−' : '+') + money(Math.abs(x.b)), { color: PC.accent }));
+    else body.push(r(x.l, money(x.a), money(x.b)));
+  }
+  body.push(r(tr('cp_r_net'), money(h.ta.netBefore), money(h.tb.netBefore), { bold: true }));
+  body.push(r(tr('cp_r_fed'), money(h.ta.fed), money(h.tb.fed)), r(tr('cp_r_qc'), money(h.ta.qc), money(h.tb.qc)));
+  if (h.ta.claw + h.tb.claw > .5) body.push(r(tr('cp_r_claw'), money(h.ta.claw), money(h.tb.claw)));
+  body.push(r(tr('cp_r_pay'), money(tax(h.ta)), money(tax(h.tb)), { bold: true, fillColor: PC.soft }));
+  return [
+    h2(tr('cp_rep') + ' · ' + sel.year, { pageBreak: 'before' }), { text: nt(tr(S.split ? 'cp_set_on' : 'cp_set_off')), style: 'sub' },
+    { columns: [['cp_on', totOn, S.split], ['cp_off', totOff, !S.split]].map(([k, v, pick]) => ({ stack: [{ text: pt(money(v)), fontSize: 18, bold: true, color: pick ? PC.accent : PC.ink }, { text: pt(tr(k) + (pick ? ' · ' + tr('cp_pick') : '')), color: PC.muted }] })), columnGap: 16, margin: [0, 4, 0, 8] },
+    { text: nt(saveV < 1 ? tr('cp_save_0') : tr(S.split ? 'cp_save_on' : 'cp_save_off', money(saveV))), bold: true, margin: [0, 0, 0, 10] },
+    { table: { widths: ['*', 'auto', 'auto'], body }, layout: 'rows' },
+    ...(h.rrqDiv ? [{ text: pt(tr('cp_rrqdiv')), style: 'sub', margin: [0, 6, 0, 0] }] : []),
+    ...(sel.year > 2026 ? [{ text: pt(tr('cp_dollars', sel.year)), style: 'sub', margin: [0, 6, 0, 0] }] : []),
+  ];
+}
+
 function buildReport() {
   compute();
   const min = CMP[0].r, tot = realTot(R), d = R.estateReal - min.estateReal, x = S;
@@ -96,7 +121,7 @@ function buildReport() {
     [tr('r_type'), tr(x.type === 'frv' ? 'o_frv' : 'o_ferr')], [tr('f_ferr'), money(x.ferr)], [tr('f_rF'), pct(x.rF / 100)],
     [tr('f_rrq'), money(x.rrq)], [tr('f_rente'), money(x.rente)], [tr('f_other'), money(x.other)], [tr('f_oas'), yesno(x.oas)],
     [tr('r_house'), tr(x.couple ? 'o_couple' : 'o_alone')],
-    ...(x.couple ? [[tr('f_sAge'), `${x.sAge} ${tr('years')}`], [tr('f_sInc'), money(x.sInc)], [tr('f_sOas'), yesno(x.sOas)], [tr('f_split'), yesno(x.split)]] : []),
+    ...(x.couple ? [[tr('f_sAge'), `${x.sAge} ${tr('years')}`], [tr('f_sRrq'), money(x.sRrq)], [tr('f_sPen'), money(x.sPen)], [tr('f_sOther'), money(x.sOther)], [tr('f_sOas'), yesno(x.sOas)], [tr('f_split'), yesno(x.split)], [tr('f_rrqDiv'), tr(x.rrqDiv === 'yes' ? 'o_rd_yes' : x.rrqDiv === 'unknown' ? 'o_rd_unk' : 'o_rd_no')]] : []),
     [tr('f_nr'), money(x.nr)], [tr('f_rNR'), pct(x.rNR / 100)], [tr('f_mix'), tr('r_mix', pct(x.mixI / 100, 0), pct(x.mixD / 100, 0), pct(x.mixG / 100, 0))],
     [tr('f_tfsa'), yesno(x.tfsaUse)], ...(x.tfsaUse ? [[tr('f_tfsaBal'), money(x.tfsa)], [tr('f_tfsaRoom'), money(x.tfsaRoom)]] : []),
     [tr('f_spend'), money(x.spend)], [tr('f_inf'), pct(x.inf / 100)], [tr('f_dIns'), yesno(x.dentalIns)], ...(x.dentalIns ? [] : [[tr('f_dVal'), money(x.dentalVal)]]),
@@ -173,6 +198,7 @@ function buildReport() {
     { text: pt(tr('rep_priv')), color: PC.muted, fontSize: 8 },
     h2(tr('rep_chain', sel.year, sel.age), { pageBreak: 'before' }), { text: pt(tr('rep_unit', S.real)), style: 'sub' },
     { table: { widths: ['*', 'auto'], body: chain, dontBreakRows: true }, layout: 'rows' },
+    ...(S.couple ? coupleReport(sel) : []),
     h2(tr('rep_tbl'), { pageBreak: 'before', pageOrientation: 'landscape' }), { text: pt(tr('rep_unit', S.real)), style: 'sub' },
     { table: { headerRows: 1, widths: ['auto', 'auto', ...Array(14).fill('*')], body: [th.map((t, i) => ({ text: pt(t), style: 'th', alignment: i < 2 ? 'left' : 'right' })), ...yrows] }, layout: 'zebra', fontSize: 5.9 },
   ];

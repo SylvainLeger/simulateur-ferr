@@ -23,7 +23,7 @@ const STRATS = ['min', 'lump', 'target', 'fixed', 'best'];
 const CV_FIELDS = [
   ['age', 'f_age', 'y'], ['deathAge', 'f_death', 'y'], ['type', 'r_type', 'type'], ['ferr', 'f_ferr', '$'], ['rF', 'f_rF', '%'],
   ['rrq', 'f_rrq', '$'], ['rente', 'f_rente', '$'], ['other', 'f_other', '$'], ['oas', 'f_oas', 'b'],
-  ['couple', 'r_house', 'house'], ['sAge', 'f_sAge', 'y', 'couple'], ['sInc', 'f_sInc', '$', 'couple'], ['sOas', 'f_sOas', 'b', 'couple'], ['split', 'f_split', 'b', 'couple'],
+  ['couple', 'r_house', 'house'], ['sAge', 'f_sAge', 'y', 'couple'], ['sRrq', 'f_sRrq', '$', 'couple'], ['sPen', 'f_sPen', '$', 'couple'], ['sOther', 'f_sOther', '$', 'couple'], ['sOas', 'f_sOas', 'b', 'couple'], ['split', 'f_split', 'b', 'couple'], ['rrqDiv', 'f_rrqDiv', 'rd', 'couple'],
   ['nr', 'f_nr', '$'], ['rNR', 'f_rNR', '%'], ['mixI', 'f_mixI', '%'], ['mixD', 'f_mixD', '%'], ['mixG', 'f_mixG', '%'],
   ['tfsaUse', 'f_tfsa', 'b'], ['tfsa', 'f_tfsaBal', '$', 'tfsaUse'], ['tfsaRoom', 'f_tfsaRoom', '$', 'tfsaUse'],
   ['spend', 'f_spend', '$'], ['inf', 'f_inf', '%'], ['dentalIns', 'f_dIns', 'b'], ['dentalVal', 'f_dVal', '$', '!dentalIns'],
@@ -36,6 +36,7 @@ function fmtField(f, v) {
     case 'b': return tr(v ? 'yes' : 'no');
     case 'type': return tr(v === 'frv' ? 'o_frv' : 'o_ferr');
     case 'house': return tr(v ? 'o_couple' : 'o_alone');
+    case 'rd': return tr(v === 'yes' ? 'o_rd_yes' : v === 'unknown' ? 'o_rd_unk' : 'o_rd_no');
   }
   return String(v);
 }

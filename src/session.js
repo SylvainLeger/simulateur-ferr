@@ -36,11 +36,12 @@ Object.assign(I18N.en, {
 
 const PUBLIC_URL = 'https://simulateur-ferr-bnzvmrkrfa-uk.a.run.app/';
 const SAVE_KEYS = Object.keys(DEFAULTS).filter(k => !['lang', 'view', 'step', 'sel', 'scen'].includes(k));
-const ENUMS = { type: ['ferr', 'frv'], strat: ['min', 'lump', 'target', 'fixed', 'best'] };
+const ENUMS = { type: ['ferr', 'frv'], strat: ['min', 'lump', 'target', 'fixed', 'best'], rrqDiv: ['yes', 'no', 'unknown'] };
 // Garde seulement les champs connus, du bon type : un lien ne peut rien injecter d'autre
 function sanitize(o) {
   const out = {};
   if (!o || typeof o !== 'object') return out;
+  o = migrate(o);
   for (const k of SAVE_KEYS) {
     const v = o[k], d = DEFAULTS[k];
     if (typeof v !== typeof d) continue;
