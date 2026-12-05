@@ -57,45 +57,78 @@ function personTax(o, k) {
   return { netBefore, claw, net, taxable, grossDiv, fed, qc, sa, ramq, bpa, ageAmt, pensAmt, red, fedBasic, qcBasic, total: fed + qc + claw + ramq - sa };
 }
 
-// Ménage pour une année : retrait w, gain en capital imposable cg (50 %), fractionnement optimisé
-// splitAmt : montant fractionné imposé (sinon la meilleure part est cherchée)
-function household(inp, y, w, cgTaxable, splitAmt) {
+// Revenus du conjoint : rente RRQ, retraits de FERR ou rente de retraite, autres revenus
+// (sInc : ancienne case unique, gardée pour les anciens scénarios et liens)
+function spouseIncome(inp) {
+  if (inp.sRrq === undefined && inp.sPen === undefined && inp.sOther === undefined) return { rrq: 0, pen: 0, other: inp.sInc || 0 };
+  return { rrq: inp.sRrq || 0, pen: inp.sPen || 0, other: inp.sOther || 0 };
+}
+
+// Ménage pour une année : retrait w, gain en capital imposable cg (50 %).
+// Partage entre conjoints (si inp.split) : on équilibre les revenus nets, jusqu'à 50 % du revenu de pension
+// admissible (65 ans et plus) de celui qui a le revenu le plus élevé. Montant signé : > 0 de la personne vers
+// le conjoint, < 0 du conjoint vers la personne.
+// splitAmt : montant partagé imposé ; opts.explore : cherche aussi la meilleure part (pour la fenêtre du couple)
+function household(inp, y, w, cgTaxable, splitAmt, opts) {
   const k = y.k, age = y.age;
   const oas = inp.oas ? oasFor(age, k) : 0;
   const sAge = y.sAge;
   const sOas = inp.couple && inp.sOas ? oasFor(sAge, k) : 0;
-  const base = { age, ferr: w, rente: inp.rente * k, other: (inp.rrq + inp.other) * k, interest: y.interest, div: y.div, cg: cgTaxable, oas, alone: !inp.couple };
-  // SRG (approximation linéaire jusqu'au seuil officiel)
-  const incExOas = w + base.rente + base.other + y.interest + y.div * (1 + P.divGross) + cgTaxable;
+  const si = spouseIncome(inp);
+  // Division des rentes RRQ (Retraite Québec) : chacun reçoit la moitié de la somme des deux rentes
+  let rrqA = inp.rrq * k, rrqB = inp.couple ? si.rrq * k : 0;
+  const rrqDiv = !!(inp.couple && inp.rrqDiv === 'yes' && rrqA + rrqB > 0);
+  if (rrqDiv) { rrqA = rrqB = (rrqA + rrqB) / 2; }
+  const base = { age, ferr: w, rente: inp.rente * k, other: rrqA + inp.other * k, interest: y.interest, div: y.div, cg: cgTaxable, oas, alone: !inp.couple };
+  const sTot = inp.couple ? (si.rrq + si.pen + si.other) * k : 0;
+  // SRG (approximation linéaire jusqu'au seuil officiel) : calculé sur le revenu du couple, la division RRQ n'y change rien
+  const incExOas = w + base.rente + inp.rrq * k + inp.other * k + y.interest + y.div * (1 + P.divGross) + cgTaxable;
   let gis = 0, sGis = 0;
   if (oas > 0) {
     if (!inp.couple) gis = P.gisSingle * k * Math.max(0, 1 - incExOas / (P.gisCutSingle * k));
     else {
-      const comb = incExOas + inp.sInc * k;
+      const comb = incExOas + sTot;
       if (sOas > 0) { gis = P.gisCouple * k * Math.max(0, 1 - comb / (P.gisCutCouple * k)); sGis = gis; }
       else gis = P.gisSingle * k * Math.max(0, 1 - comb / (P.gisCutNoOas * k));
     }
   }
   base.gis = gis;
-  const spouse = inp.couple ? { age: sAge, ferr: 0, rente: 0, other: inp.sInc * k, interest: 0, div: 0, cg: 0, oas: sOas, gis: sGis, alone: false } : null;
-  const eligible = inp.couple && inp.split && age >= 65 ? base.rente + w : 0;
-  const amts = splitAmt != null ? [Math.min(splitAmt, eligible * .5)] : (eligible > 0 ? [0, .1, .2, .3, .4, .5].map(f => eligible * f) : [0]);
-  let best = null;
-  for (const amt of amts) {
-    const f = eligible > 0 ? amt / eligible : 0;
-    const a = { ...base, splitOut: amt }, b = spouse ? { ...spouse, splitIn: amt } : null;
+  const spouse = inp.couple ? { age: sAge, ferr: 0, rente: si.pen * k, other: rrqB + si.other * k, interest: 0, div: 0, cg: 0, oas: sOas, gis: sGis, alone: false } : null;
+  const eligA = inp.couple && age >= 65 ? base.rente + w : 0;
+  const eligB = inp.couple && sAge >= 65 ? spouse.rente : 0;
+  const can = inp.couple && inp.split;
+  const evalAmt = amt => {
+    const a = { ...base, splitOut: Math.max(0, amt), splitIn: Math.max(0, -amt) };
+    const b = spouse ? { ...spouse, splitIn: Math.max(0, amt), splitOut: Math.max(0, -amt) } : null;
     const ta0 = personTax(a, k), tb0 = b ? personTax(b, k) : null;
     const famNet = ta0.net + (tb0 ? tb0.net : 0);
     const ta = personTax({ ...a, famNet }, k), tb = b ? personTax({ ...b, famNet }, k) : null;
-    const total = ta.total + (tb ? tb.total : 0);
-    if (!best || total < best.total - 1) best = { f, amt, ta, tb, famNet, total };
+    const elig = amt >= 0 ? eligA : eligB;
+    return { f: elig > 0 ? Math.abs(amt) / elig : 0, amt, ta, tb, famNet, total: ta.total + (tb ? tb.total : 0) };
+  };
+  let chosen;
+  if (splitAmt != null) chosen = evalAmt(can ? Math.max(-eligB * .5, Math.min(eligA * .5, splitAmt)) : 0);
+  else {
+    const none = evalAmt(0);
+    chosen = none;
+    if (can && (eligA > 0 || eligB > 0)) {
+      const gap = none.ta.netBefore - none.tb.netBefore;
+      const amt = gap > 0 ? Math.min(gap / 2, eligA * .5) : -Math.min(-gap / 2, eligB * .5);
+      if (Math.abs(amt) > 1) chosen = evalAmt(amt);
+    }
+    if (opts && opts.explore) {
+      chosen.none = none;
+      let best = chosen;
+      if (can) for (const f of [.1, .2, .3, .4, .5]) for (const amt of [eligA * f, -eligB * f]) if (Math.abs(amt) > 1) { const c = evalAmt(amt); if (c.total < best.total - 1) best = c; }
+      chosen.best = best;
+    }
   }
   const nPeople = inp.couple ? 2 : 1;
-  const copay = inp.dentalIns ? 1 : dentalCopay(best.famNet);
+  const copay = inp.dentalIns ? 1 : dentalCopay(chosen.famNet);
   const dentalCost = inp.dentalVal * k * nPeople * copay;
   const dentalLost = inp.dentalIns ? 0 : inp.dentalVal * k * nPeople * copay;
-  const inflow = w + base.rente + base.other + oas + gis + y.interest + y.div + (spouse ? spouse.other + sOas + sGis : 0);
-  return { ...best, oas, sOas, gis, sGis, copay, dentalCost, dentalLost, inflow, base };
+  const inflow = w + base.rente + base.other + oas + gis + y.interest + y.div + (spouse ? spouse.rente + spouse.other + sOas + sGis : 0);
+  return { ...chosen, oas, sOas, gis, sGis, copay, dentalCost, dentalLost, inflow, base, spouse, rrqDiv, eligA, eligB };
 }
 
 // Stratégies : renvoient le retrait souhaité (avant bornes min/max)
@@ -210,4 +243,4 @@ function bestTarget(inp) {
   return best;
 }
 
-if (typeof module !== 'undefined') module.exports = { P, minPct, frvMaxPct, personTax, household, simulate, marginalRate, bestTarget };
+if (typeof module !== 'undefined') module.exports = { P, spouseIncome, minPct, frvMaxPct, personTax, household, simulate, marginalRate, bestTarget };

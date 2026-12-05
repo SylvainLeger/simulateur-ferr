@@ -26,10 +26,12 @@ const I18N = {
     od_oas_y: 'Environ 9 150 $ par an de 65 à 74 ans, 10 065 $ à 75 ans et plus.', od_oas_n: 'Par exemple si elle est reportée ou non admissible.',
     i_income: (x) => `Revenu estimé en 2026 avec le minimum : <span class="big">${x}</span>`,
     g_free: 'dentaire gratuit', g_claw: 'début récupération PSV', g_full: 'PSV perdue',
-    q_household: 'La personne vit-elle seule ?', h_household: 'Un conjoint change l\'impôt (fractionnement du revenu de pension) et le revenu familial utilisé pour les soins dentaires.',
+    q_household: 'La personne vit-elle seule ?', h_household: 'Un conjoint change l\'impôt (partage des revenus entre conjoints) et le revenu familial utilisé pour les soins dentaires.',
     o_alone: 'Seule', od_alone: 'Crédit pour personne vivant seule au Québec.', o_couple: 'En couple', od_couple: 'On tient compte des revenus du conjoint.',
-    f_sAge: 'Âge du conjoint en 2026', f_sInc: 'Revenus annuels du conjoint (RRQ, rentes, autres, sans la PSV)', f_sOas: 'Le conjoint reçoit la PSV (s\'il a 65 ans ou plus) ?', f_split: 'Fractionner le revenu de pension avec le conjoint ?',
-    od_split_y: 'Jusqu\'à 50 % des retraits du FERR, à 65 ans et plus. Le simulateur choisit la meilleure part chaque année.', od_split_n: 'Chacun est imposé sur ses propres revenus.',
+    f_sAge: 'Âge du conjoint en 2026', f_sInc: 'Revenus annuels du conjoint (RRQ, rentes, autres, sans la PSV)', f_sRrq: 'Rente RRQ du conjoint', f_sPen: 'Retraits de FERR ou rente de retraite du conjoint', f_sOther: 'Autres revenus imposables du conjoint', h_sInc: 'Montants annuels avant impôt, sans la PSV.',
+    f_sOas: 'Le conjoint reçoit la PSV (s\'il a 65 ans ou plus) ?', f_split: 'Partager les revenus entre conjoints pour payer moins d\'impôt ?',
+    od_split_y: 'Recommandé. Jusqu\'à 50 % des retraits du FERR (65 ans et plus) sont imposés chez le conjoint, pour équilibrer vos revenus. Ce choix se refait chaque année dans la déclaration.', od_split_n: 'Chacun paie l\'impôt sur ses propres revenus.',
+    f_rrqDiv: 'Vos rentes RRQ sont-elles divisées entre vous deux à Retraite Québec ?', h_rrqDiv: 'C\'est une demande faite une seule fois à Retraite Québec, pas un choix annuel.', o_rd_yes: 'Oui', od_rd_yes: 'Chacun reçoit la moitié de la somme des deux rentes.', o_rd_no: 'Non', od_rd_no: 'Chacun garde sa propre rente.', o_rd_unk: 'Je ne sais pas', od_rd_unk: 'Le simulateur fait comme si elles ne l\'étaient pas.',
     q_invest: 'Où va l\'argent sorti du FERR ?', h_invest: 'Ce qui n\'est pas dépensé est placé dans un compte de placement non enregistré. Ses revenus sont imposables chaque année.',
     f_nr: 'Placements non enregistrés déjà détenus', f_rNR: 'Rendement annuel du compte non enregistré', f_mix: 'Composition du rendement du compte',
     f_mixI: 'Intérêts (imposés à 100 %)', f_mixD: 'Dividendes canadiens (majorés, crédit d\'impôt)', f_mixG: 'Gains en capital (50 %, imposés à la vente)',
@@ -56,7 +58,7 @@ const I18N = {
     ch_F: (y) => `Solde du FERR au 1er janvier ${y}`, ch_min: (a, p) => `Minimum légal à ${a} ans`, ch_minf: (F, p, m) => `${F} × ${p} = ${m}`,
     ch_frv: 'Maximum du FRV (approximatif)', ch_w: 'Retrait selon la stratégie', ch_extra: 'dont un retrait supplémentaire pour couvrir les dépenses',
     ch_other: 'RRQ, rentes et autres revenus', ch_oas: 'PSV brute', ch_gis: 'Supplément de revenu garanti', ch_inv: 'Revenus imposables du compte non enregistré', ch_invf: (i, d, g) => `intérêts ${i}, dividendes ${d} majorés de 38 %, la moitié des gains réalisés ${g}`, ch_sinc: 'Revenus du conjoint (RRQ, rentes, autres)', ch_soas: 'PSV du conjoint', ch_sgis: 'SRG du conjoint',
-    ch_net: 'Revenu net avant récupération de la PSV', ch_split: (x) => `après ${x} transférés au conjoint (fractionnement)`,
+    ch_net: 'Revenu net avant récupération de la PSV', ch_split: (x) => `après ${x} imposés chez le conjoint (partage)`, ch_splitin: (x) => `avec ${x} reçus du conjoint (partage)`,
     ch_claw: 'Récupération de la PSV', ch_clawf: (n, s) => `15 % × (${n} − ${s})`, ch_clawn: (s) => `sous le seuil de ${s}`,
     ch_fed: 'Impôt fédéral', ch_fedf: (b, c) => `${b} selon les tranches, moins les crédits (personnel, âge, pension), puis abattement du Québec de 16,5 %`,
     ch_qc: 'Impôt du Québec', ch_qcf: 'selon les tranches, moins les crédits (personnel, âge, retraite, personne seule)', ch_qcf2: 'selon les tranches, moins les crédits (personnel, âge, retraite)',
@@ -112,10 +114,12 @@ const I18N = {
     od_oas_y: 'About $9,150 a year at 65 to 74, $10,065 at 75 and over.', od_oas_n: 'For example if deferred or not eligible.',
     i_income: (x) => `Estimated 2026 income with the minimum: <span class="big">${x}</span>`,
     g_free: 'free dental', g_claw: 'OAS recovery starts', g_full: 'OAS fully lost',
-    q_household: 'Does the person live alone?', h_household: 'A spouse changes the tax (pension income splitting) and the family income used for dental care.',
+    q_household: 'Does the person live alone?', h_household: 'A spouse changes the tax (income sharing between spouses) and the family income used for dental care.',
     o_alone: 'Alone', od_alone: 'Quebec credit for a person living alone.', o_couple: 'With a spouse', od_couple: 'The spouse\'s income is taken into account.',
-    f_sAge: 'Spouse\'s age in 2026', f_sInc: 'Spouse\'s yearly income (QPP, pensions, other, excluding OAS)', f_sOas: 'Spouse receives OAS (if 65 or older)?', f_split: 'Split pension income with the spouse?',
-    od_split_y: 'Up to 50% of RRIF withdrawals, at 65 and over. The simulator picks the best share each year.', od_split_n: 'Each person is taxed on their own income.',
+    f_sAge: 'Spouse\'s age in 2026', f_sInc: 'Spouse\'s yearly income (QPP, pensions, other, excluding OAS)', f_sRrq: 'Spouse\'s QPP pension', f_sPen: 'Spouse\'s RRIF withdrawals or workplace pension', f_sOther: 'Spouse\'s other taxable income', h_sInc: 'Yearly amounts before tax, excluding OAS.',
+    f_sOas: 'Spouse receives OAS (if 65 or older)?', f_split: 'Share income between spouses to pay less tax?',
+    od_split_y: 'Recommended. Up to 50% of RRIF withdrawals (65 and over) are taxed in the spouse\'s hands, to balance your incomes. This choice is made again each year on the tax return.', od_split_n: 'Each person pays tax on their own income.',
+    f_rrqDiv: 'Are your QPP pensions divided between you two by Retraite Québec?', h_rrqDiv: 'This is a one-time request to Retraite Québec, not a yearly choice.', o_rd_yes: 'Yes', od_rd_yes: 'Each receives half of the two pensions combined.', o_rd_no: 'No', od_rd_no: 'Each keeps their own pension.', o_rd_unk: 'I don\'t know', od_rd_unk: 'The simulator assumes they are not.',
     q_invest: 'Where does the money taken out go?', h_invest: 'What isn\'t spent goes to a regular non-registered investment account. Its income is taxable every year.',
     f_nr: 'Non-registered investments already held', f_rNR: 'Annual return of the non-registered account', f_mix: 'Make-up of the account\'s return',
     f_mixI: 'Interest (100% taxable)', f_mixD: 'Canadian dividends (grossed up, tax credit)', f_mixG: 'Capital gains (50%, taxed when sold)',
@@ -141,7 +145,7 @@ const I18N = {
     ch_F: (y) => `RRIF balance on January 1, ${y}`, ch_min: (a, p) => `Legal minimum at age ${a}`, ch_minf: (F, p, m) => `${F} × ${p} = ${m}`,
     ch_frv: 'LIF maximum (approximate)', ch_w: 'Withdrawal under the strategy', ch_extra: 'including an extra withdrawal to cover spending',
     ch_other: 'QPP, pensions and other income', ch_oas: 'Gross OAS', ch_gis: 'Guaranteed Income Supplement', ch_inv: 'Taxable non-registered account income', ch_invf: (i, d, g) => `interest ${i}, dividends ${d} grossed up by 38%, half of realized gains ${g}`, ch_sinc: 'Spouse\'s income (QPP, pensions, other)', ch_soas: 'Spouse\'s OAS', ch_sgis: 'Spouse\'s GIS',
-    ch_net: 'Net income before OAS recovery', ch_split: (x) => `after ${x} transferred to the spouse (splitting)`,
+    ch_net: 'Net income before OAS recovery', ch_split: (x) => `after ${x} taxed in the spouse\'s hands (sharing)`, ch_splitin: (x) => `with ${x} received from the spouse (sharing)`,
     ch_claw: 'OAS recovery tax', ch_clawf: (n, s) => `15% × (${n} − ${s})`, ch_clawn: (s) => `below the ${s} threshold`,
     ch_fed: 'Federal tax', ch_fedf: (b, c) => `${b} from the brackets, minus credits (basic, age, pension), then the 16.5% Quebec abatement`,
     ch_qc: 'Quebec tax', ch_qcf: 'from the brackets, minus credits (basic, age, retirement, living alone)', ch_qcf2: 'from the brackets, minus credits (basic, age, retirement)',
@@ -173,14 +177,20 @@ const I18N = {
   }
 };
 
-const DEFAULTS = { age: 80, deathAge: 92, type: 'ferr', ferr: 1100000, rF: 5, rrq: 15000, rente: 0, other: 0, oas: true, couple: false, sAge: 78, sInc: 20000, sOas: true, split: true, nr: 0, rNR: 5, mixI: 40, mixD: 30, mixG: 30, tfsaUse: false, tfsa: 0, tfsaRoom: 0, spend: 50000, inf: 2, dentalIns: false, dentalVal: 1200,
+const DEFAULTS = { age: 80, deathAge: 92, type: 'ferr', ferr: 1100000, rF: 5, rrq: 15000, rente: 0, other: 0, oas: true, couple: false, sAge: 78, sRrq: 12000, sPen: 0, sOther: 8000, sOas: true, split: true, rrqDiv: 'no', nr: 0, rNR: 5, mixI: 40, mixD: 30, mixG: 30, tfsaUse: false, tfsa: 0, tfsaRoom: 0, spend: 50000, inf: 2, dentalIns: false, dentalVal: 1200,
   strat: 'min', lumpYears: 1, target: 95323, tnom: false, fixed: 90000, real: true, lang: 'fr', view: 'wizard', step: 0, sel: 0, scen: '' };
 let S = { ...DEFAULTS };
-try { const s = JSON.parse(localStorage.getItem('ferrsim') || 'null'); if (s && typeof s === 'object') S = { ...DEFAULTS, ...s }; } catch (e) { }
+// Anciennes versions : une seule case « revenus du conjoint », qui devient « autres revenus »
+function migrate(o) {
+  if (o && typeof o === 'object' && typeof o.sInc === 'number' && o.sRrq === undefined && o.sPen === undefined && o.sOther === undefined) { o = { ...o, sRrq: 0, sPen: 0, sOther: o.sInc }; }
+  if (o && typeof o === 'object') { o = { ...o }; delete o.sInc; }
+  return o;
+}
+try { const s = migrate(JSON.parse(localStorage.getItem('ferrsim') || 'null')); if (s && typeof s === 'object') S = { ...DEFAULTS, ...s }; } catch (e) { }
 if (S.lang !== 'fr' && S.lang !== 'en') S.lang = 'fr';
 // Bornes de chaque champ : les mêmes que les curseurs (les cases acceptent jusqu'à 10 fois plus pour les montants)
 const RANGES = { age: [55, 100], deathAge: [55, 105], ferr: [0, 40e6], rF: [0, 10], rrq: [0, 250000], rente: [0, 1.5e6], other: [0, 1.5e6],
-  sAge: [50, 100], sInc: [0, 2e6], nr: [0, 30e6], rNR: [0, 10], mixI: [0, 100], mixD: [0, 100], mixG: [0, 100], tfsa: [0, 5e6], tfsaRoom: [0, 2e6],
+  sAge: [50, 100], sInc: [0, 2e6], sRrq: [0, 250000], sPen: [0, 1.5e6], sOther: [0, 1.5e6], nr: [0, 30e6], rNR: [0, 10], mixI: [0, 100], mixD: [0, 100], mixG: [0, 100], tfsa: [0, 5e6], tfsaRoom: [0, 2e6],
   spend: [0, 3e6], inf: [0, 6], dentalVal: [0, 50000], lumpYears: [1, 5], target: [20000, 250000], fixed: [0, 500000], sel: [0, 60], step: [0, 6] };
 const clamp = (k, v) => RANGES[k] ? Math.min(RANGES[k][1], Math.max(RANGES[k][0], v)) : v;
 const T70 = 69000;
@@ -291,8 +301,11 @@ function stepBody(id) {
     case 'income': return numField('rrq', 'f_rrq', { min: 0, max: 25000, step: 100, unit: '$' }) + numField('rente', 'f_rente', { min: 0, max: 150000, step: 500, unit: '$' }) +
       numField('other', 'f_other', { min: 0, max: 150000, step: 500, unit: '$' }) + yesNo('oas', 'f_oas', 'od_oas_y', 'od_oas_n');
     case 'household': return choiceField('couple', '', [{ v: false, l: 'o_alone', d: 'od_alone' }, { v: true, l: 'o_couple', d: 'od_couple' }]) +
-      (S.couple ? numField('sAge', 'f_sAge', { min: 50, max: 100, step: 1, unit: 'y' }) + numField('sInc', 'f_sInc', { min: 0, max: 200000, step: 500, unit: '$' }) +
-        yesNo('sOas', 'f_sOas', '', '') + yesNo('split', 'f_split', 'od_split_y', 'od_split_n') : '');
+      (S.couple ? numField('sAge', 'f_sAge', { min: 50, max: 100, step: 1, unit: 'y' }) +
+        numField('sRrq', 'f_sRrq', { min: 0, max: 25000, step: 100, unit: '$', hint: 'h_sInc' }) + numField('sPen', 'f_sPen', { min: 0, max: 150000, step: 500, unit: '$' }) + numField('sOther', 'f_sOther', { min: 0, max: 150000, step: 500, unit: '$' }) +
+        yesNo('sOas', 'f_sOas', '', '') + yesNo('split', 'f_split', 'od_split_y', 'od_split_n') +
+        choiceField('rrqDiv', 'f_rrqDiv', [{ v: 'yes', l: 'o_rd_yes', d: 'od_rd_yes' }, { v: 'no', l: 'o_rd_no', d: 'od_rd_no' }, { v: 'unknown', l: 'o_rd_unk', d: 'od_rd_unk' }]) +
+        `<div class="field"><button class="btn couplebtn" id="coupleWiz">${tr('cp_btn')}</button></div>` : '');
     case 'invest': return numField('nr', 'f_nr', { min: 0, max: 3000000, step: 5000, unit: '$' }) + numField('rNR', 'f_rNR', { min: 0, max: 10, step: .25, unit: '%' }) +
       `<div class="field"><label>${tr('f_mix')}</label><div class="fields" style="gap:10px">${numField('mixI', 'f_mixI', { min: 0, max: 100, step: 5, unit: '%' })}${numField('mixD', 'f_mixD', { min: 0, max: 100, step: 5, unit: '%' })}${numField('mixG', 'f_mixG', { min: 0, max: 100, step: 5, unit: '%' })}</div></div>` +
       yesNo('tfsaUse', 'f_tfsa', 'od_tfsa_y', 'od_tfsa_n') +
@@ -334,6 +347,7 @@ function renderWizard() {
       <div class="wiz-nav"><button class="btn" id="prevBtn">${tr('back')}</button><button class="btn primary" id="nextBtn">${last ? tr('launch') : tr('next')}</button></div></div>`;
     S.wstep = S.step;
     $('#prevBtn').onclick = () => { dir = -1; S.step--; save(); refocus = 'h2'; goWizard(S.step, true); };
+    const cw = $('#coupleWiz'); if (cw) cw.onclick = () => openCouple(null);
     bindFields(card, (k, structural) => {
       if (structural && ['couple', 'tfsaUse', 'dentalIns', 'type'].includes(k)) { dir = 0; refocus = `[data-ck="${k}"][aria-pressed="true"]`; renderWizard(); return; }
       const ins = $('#insight'); const pin = $('#pin');
@@ -439,7 +453,7 @@ function buildSim() {
   <section class="panel"><div><h2>${tr('cmp_title')}</h2><p class="small muted">${tr('cmp_sub')}</p></div><div class="cmp" id="cmp"></div></section>
   <section class="panel">
     <h2>${tr('flow_title')}</h2>
-    <div class="yearbar"><button class="btn" id="playBtn">${tr('play')}</button><input type="range" id="yearR" min="0" max="0" step="1" value="0" aria-label="${tr('year')}"><span class="yearlbl" id="yearLbl"></span></div>
+    <div class="yearbar"><button class="btn" id="playBtn">${tr('play')}</button><input type="range" id="yearR" min="0" max="0" step="1" value="0" aria-label="${tr('year')}"><span class="yearlbl" id="yearLbl"></span>${S.couple ? `<button class="btn couplebtn" id="coupleBtn">${tr('cp_btn')}</button>` : ''}</div>
     <div id="shortWarn" class="warnbox" hidden></div>
     <div class="flowwrap"><svg class="flow" id="flow" viewBox="0 0 760 320" role="img" aria-label="${esc(tr('flow_title'))}"></svg></div>
     <div class="two">
@@ -465,6 +479,7 @@ function buildSim() {
   bindFields($('#adjust'), () => { refreshSoon(); });
   $('#yearR').oninput = e => { S.sel = +e.target.value; save(); renderYear(); };
   $('#rulesBtn').onclick = () => openHelp('rules');
+  if ($('#coupleBtn')) $('#coupleBtn').onclick = () => openCouple(S.sel);
   $('#playBtn').onclick = () => playing ? stopPlay() : startPlay();
   $('#realBtn').onclick = () => { S.real = true; save(); $('#realBtn').setAttribute('aria-pressed', 'true'); $('#nomBtn').setAttribute('aria-pressed', 'false'); renderTable(); renderChain(); };
   $('#nomBtn').onclick = () => { S.real = false; save(); $('#realBtn').setAttribute('aria-pressed', 'false'); $('#nomBtn').setAttribute('aria-pressed', 'true'); renderTable(); renderChain(); };
@@ -606,12 +621,12 @@ function chainRows(y) {
   row(tr('ch_min', y.age, pct(y.minPct)), m(y.minW), tr('ch_minf', m(y.Fstart), pct(y.minPct), m(y.minW)));
   if (S.type === 'frv') row(tr('ch_frv'), m(y.maxW), pct(y.maxPct));
   row(tr('ch_w'), m(y.w), y.extraW > 1 ? `${tr('ch_extra')}${tr('sep')}${m(y.extraW)}` : '', 'ok');
-  row(tr('ch_other'), m(h.base.rente + h.base.other));
+  row(tr('ch_other'), m(h.base.rente + h.base.other), h.rrqDiv ? tr('cp_rrqdiv') : '');
   if (h.oas) row(tr('ch_oas'), m(h.oas));
   if (h.gis > 1) row(tr('ch_gis'), m(h.gis));
   if (y.interest + y.div + y.cgReal > 1) row(tr('ch_inv'), m(y.interest + y.div * (1 + P.divGross) + y.cgReal * .5), tr('ch_invf', m(y.interest), m(y.div), m(y.cgReal)));
-  if (h.tb) { row(tr('ch_sinc'), m(S.sInc * y.k)); if (h.sOas) row(tr('ch_soas'), m(h.sOas)); if (h.sGis > 1) row(tr('ch_sgis'), m(h.sGis)); }
-  row(tr('ch_net'), m(ta.netBefore), h.amt > 1 ? tr('ch_split', m(h.amt)) : '');
+  if (h.tb) { row(tr('ch_sinc'), m(h.spouse.rente + h.spouse.other)); if (h.sOas) row(tr('ch_soas'), m(h.sOas)); if (h.sGis > 1) row(tr('ch_sgis'), m(h.sGis)); }
+  row(tr('ch_net'), m(ta.netBefore), h.amt > 1 ? tr('ch_split', m(h.amt)) : h.amt < -1 ? tr('ch_splitin', m(-h.amt)) : '');
   const thr = P.clawThr * y.k;
   if (ta.claw > 0) row(tr('ch_claw'), '−' + m(ta.claw), tr('ch_clawf', m(ta.netBefore), m(thr)), 'hl');
   else if (h.oas) row(tr('ch_claw'), m(0), tr('ch_clawn', m(thr)));

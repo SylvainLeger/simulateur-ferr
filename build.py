@@ -1,6 +1,6 @@
 """Assemble le simulateur en un seul fichier HTML / Builds the simulator into one HTML file.
 
-src/sim.src.html contient des marqueurs /*ENGINE*/, /*UI*/, /*REPORT*/, /*COMPARE*/, /*HELP*/, /*SESSION*/
+src/sim.src.html contient des marqueurs /*ENGINE*/, /*UI*/, /*REPORT*/, /*COMPARE*/, /*HELP*/, /*COUPLE*/, /*SESSION*/
 remplacés par le contenu des fichiers .js correspondants. session.js vient en dernier : il lance la page.
 
 Sorties / outputs:
@@ -17,7 +17,7 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 ICONS = SRC / "icons"
 PARTS = [("ENGINE", "engine.js"), ("UI", "ui.js"), ("REPORT", "report.js"), ("COMPARE", "compare.js"),
-         ("HELP", "help.js"), ("SESSION", "session.js")]
+         ("HELP", "help.js"), ("COUPLE", "couple.js"), ("SESSION", "session.js")]
 # L'icône SVG est intégrée à la page ; les PNG servent aux navigateurs qui ne lisent pas le SVG et aux téléphones
 SVG_ICON = quote((ICONS / "icon.svg").read_text(encoding="utf-8").strip(), safe=" =:/'")
 HEAD = (
